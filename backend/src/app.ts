@@ -9,6 +9,7 @@ import morgan from 'morgan';
 import { checkDbHealth } from './config/db.js';
 import { env } from './config/env.js';
 import { csrfProtection } from './middleware/csrf.middleware.js';
+import { ForbiddenError } from './utils/errors.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 import { generalApiLimiter } from './middleware/rateLimit.middleware.js';
 import apiRoutes from './routes/index.js';
@@ -18,6 +19,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export function createApp() {
   const app = express();
 
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use(
     helmet({
@@ -33,7 +35,7 @@ export function createApp() {
           callback(null, true);
           return;
         }
-        callback(new Error('Origin not allowed by CORS'));
+        callback(new ForbiddenError('Origin not allowed by CORS'));
       },
       credentials: true,
       methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
@@ -82,3 +84,7 @@ export function createApp() {
 
   return app;
 }
+
+const app = createApp();
+
+export default app;

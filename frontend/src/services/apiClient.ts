@@ -1,4 +1,6 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api';
+const RAW_API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || '/api';
+const API_BASE_URL = RAW_API_BASE_URL.replace(/\/+$/, '');
 
 const TOKEN_STORAGE_KEY = 'lifelink_access_token';
 
